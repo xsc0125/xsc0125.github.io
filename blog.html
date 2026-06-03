@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>博客 - Graham Scan 算法 | 邢书臣</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- KaTeX 数学公式渲染 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+    <style>
+        /* 博客文章专用样式 */
+        .blog-post {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .blog-post-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .blog-post-header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+        .blog-post-meta {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .blog-post-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .blog-post-body h2 {
+            font-size: 1.5rem;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--accent);
+            color: var(--text-primary);
+        }
+        .blog-post-body h3 {
+            font-size: 1.2rem;
+            margin-top: 1.8rem;
+            margin-bottom: 0.8rem;
+            color: var(--text-primary);
+        }
+        .blog-post-body p {
+            line-height: 1.9;
+            margin-bottom: 1.2rem;
+            color: var(--text-secondary);
+        }
+        .blog-post-body ul, .blog-post-body ol {
+            margin-bottom: 1.2rem;
+            padding-left: 1.5rem;
+            color: var(--text-secondary);
+        }
+        .blog-post-body li {
+            margin-bottom: 0.5rem;
+            line-height: 1.8;
+        }
+        .blog-post-body code {
+            background: var(--code-bg);
+            padding: 0.15em 0.4em;
+            border-radius: 4px;
+            font-size: 0.9em;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            color: var(--accent);
+        }
+        .blog-post-body pre {
+            background: var(--code-bg);
+            padding: 1.2rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-bottom: 1.2rem;
+            border: 1px solid var(--border);
+        }
+        .blog-post-body pre code {
+            background: none;
+            padding: 0;
+            color: var(--text-primary);
+        }
+        .blog-post-body blockquote {
+            border-left: 4px solid var(--accent);
+            padding: 0.8rem 1.2rem;
+            margin: 1.2rem 0;
+            background: var(--card-bg);
+            border-radius: 0 8px 8px 0;
+            color: var(--text-secondary);
+        }
+        .blog-post-body .highlight-box {
+            background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(139,92,246,0.08));
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .blog-post-body .highlight-box p {
+            margin-bottom: 0.5rem;
+        }
+        .algo-step {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 0.8rem;
+            border-left: 4px solid var(--accent);
+        }
+        .algo-step strong {
+            color: var(--accent);
+        }
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 2rem;
+            transition: gap 0.2s;
+        }
+        .back-link:hover {
+            gap: 0.8rem;
+        }
+        .complexity-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.2rem 0;
+        }
+        .complexity-table th, .complexity-table td {
+            border: 1px solid var(--border);
+            padding: 0.8rem 1rem;
+            text-align: left;
+        }
+        .complexity-table th {
+            background: var(--card-bg);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        .complexity-table td {
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Xing Shuchen</a>
+            <ul class="nav-links">
+                <li><a href="index.html">首页</a></li>
+                <li><a href="blog.html" class="active">博客</a></li>
+                <li><a href="index.html#projects">项目</a></li>
+                <li><a href="index.html#contact">联系</a></li>
+            </ul>
+            <button class="hamburger" aria-label="菜单">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="blog-post">
+        <a href="index.html" class="back-link">← 返回首页</a>
+
+        <header class="blog-post-header">
+            <h1>Graham Scan 算法：计算几何中的凸包求解</h1>
+            <div class="blog-post-meta">
+                <span>📅 2026年5月10日</span>
+                <span>📂 算法 · 计算几何</span>
+                <span>👤 邢书臣</span>
+            </div>
+        </header>
+
+        <article class="blog-post-body">
+
+            <h2>1. 引言：什么是凸包？</h2>
+            <p>
+                在计算几何中，<strong>凸包（Convex Hull）</strong>是一个基础而重要的概念。直观地说，给定平面上的一组点，这些点的凸包就是包含所有这些点的最小凸多边形。你可以把它想象成用一根橡皮筋把所有点"包裹"起来，橡皮筋最终形成的形状就是凸包。
+            </p>
+            <p>
+                凸包问题在计算机图形学、碰撞检测、模式识别、地理信息系统（GIS）等领域都有广泛应用。例如，在游戏开发中，可以用凸包来简化复杂物体的碰撞体积；在数据可视化中，凸包可以用来标记数据点的边界范围。
+            </p>
+
+            <h2>2. 问题定义</h2>
+            <p>
+                给定平面上的 $n$ 个点 $P = \{p_1, p_2, \ldots, p_n\}$，其中 $p_i = (x_i, y_i)$，求这些点的凸包 $CH(P)$，即一个凸多边形，其顶点来自 $P$ 的子集，且 $P$ 中所有点都位于该多边形内部或边界上。
+            </p>
+            <p>
+                凸包需要满足两个关键性质：
+            </p>
+            <ul>
+                <li><strong>凸性</strong>：多边形内任意两点的连线完全在多边形内部。</li>
+                <li><strong>最小性</strong>：凸包是所有包含 $P$ 的凸多边形中面积最小的。</li>
+            </ul>
+
+            <h2>3. Graham Scan 算法思想</h2>
+            <p>
+                Graham Scan 是由 Ronald Graham 于 1972 年提出的一种经典凸包算法。它的核心思想非常优雅：<strong>先排序，再扫描</strong>。算法利用栈结构维护当前的"候选凸包边界"，通过检查连续三点的"转向"来判断一个点是否应该留在凸包上。
+            </p>
+
+            <div class="highlight-box">
+                <p><strong>核心直觉：</strong>想象你站在最左下角的点，逆时针扫视所有点。凸包的边界总是"向左转"的——当你沿着凸包边界行走时，每次转弯都是左转。任何导致"右转"的点都不可能在凸包上（因为凸包的内部角都小于 180°）。</p>
+            </div>
+
+            <h2>4. 算法步骤详解</h2>
+
+            <div class="algo-step">
+                <strong>步骤 1：选择基准点</strong>
+                <p>找到 $y$ 坐标最小的点作为基准点 $p_0$。如果有多个点的 $y$ 坐标相同，则选择其中 $x$ 坐标最小的那个。这个点一定在凸包上。</p>
+            </div>
+
+            <div class="algo-step">
+                <strong>步骤 2：极角排序</strong>
+                <p>以 $p_0$ 为原点，按照其余各点相对于 $p_0$ 的极角从小到大排序。如果两个点的极角相同，则保留距离 $p_0$ 较远的那个（较近的点被"遮挡"，不可能是凸包顶点）。</p>
+            </div>
+
+            <div class="algo-step">
+                <strong>步骤 3：扫描构建</strong>
+                <p>使用栈来维护凸包边界。将 $p_0$ 和排序后的前两个点入栈。然后依次处理每个剩余的点：检查栈顶两个点和当前点形成的转向。如果是"右转"，则弹出栈顶点；重复直到满足"左转"，然后将当前点入栈。</p>
+            </div>
+
+            <div class="algo-step">
+                <strong>步骤 4：得到凸包</strong>
+                <p>扫描完成后，栈中剩余的点按顺序构成了凸包的顶点（按逆时针方向排列）。</p>
+            </div>
+
+            <h2>5. 转向判断：叉积的妙用</h2>
+            <p>
+                Graham Scan 中最关键的操作是判断三个连续点 $A, B, C$ 形成的"转向"。这可以通过<strong>叉积（Cross Product）</strong>来优雅地解决：
+            </p>
+            <p>
+                对于向量 $\overrightarrow{AB} = (B_x - A_x, B_y - A_y)$ 和 $\overrightarrow{BC} = (C_x - B_x, C_y - B_y)$，计算它们的二维叉积：
+            </p>
+            <p>
+                $$\text{cross} = (B_x - A_x)(C_y - B_y) - (B_y - A_y)(C_x - B_x)$$
+            </p>
+            <ul>
+                <li>若 $\text{cross} > 0$：<strong>左转</strong>（逆时针），$B$ 应保留在凸包上。</li>
+                <li>若 $\text{cross} < 0$：<strong>右转</strong>（顺时针），$B$ 不是凸包顶点，应弹出。</li>
+                <li>若 $\text{cross} = 0$：三点共线，可以保留最远的点。</li>
+            </ul>
+
+            <h2>6. 伪代码</h2>
+            <pre><code>function GrahamScan(P):
+    // P 是 n 个点的集合
+    p0 = 找到 y 最小（x 最小打破平局）的点
+    将 p0 与 P[0] 交换
+    
+    对 P[1..n-1] 按相对 p0 的极角排序
+    
+    初始化栈 S
+    S.push(p0)
+    S.push(P[1])
+    S.push(P[2])
+    
+    for i = 3 to n-1:
+        while S.size() >= 2:
+            top = S.pop()
+            next_to_top = S.top()
+            if cross(next_to_top, top, P[i]) > 0:
+                S.push(top)  // 左转，保留
+                break
+            // 否则继续弹出（右转）
+        S.push(P[i])
+    
+    return S  // 栈中即为凸包顶点</code></pre>
+
+            <h2>7. 复杂度分析</h2>
+            <table class="complexity-table">
+                <thead>
+                    <tr>
+                        <th>步骤</th>
+                        <th>时间复杂度</th>
+                        <th>说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>找基准点</td>
+                        <td>$O(n)$</td>
+                        <td>一次线性扫描</td>
+                    </tr>
+                    <tr>
+                        <td>极角排序</td>
+                        <td>$O(n \log n)$</td>
+                        <td>排序是算法的瓶颈</td>
+                    </tr>
+                    <tr>
+                        <td>扫描构建</td>
+                        <td>$O(n)$</td>
+                        <td>每个点最多入栈、出栈各一次</td>
+                    </tr>
+                    <tr>
+                        <td><strong>总计</strong></td>
+                        <td><strong>$O(n \log n)$</strong></td>
+                        <td>由排序步骤主导</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>
+                空间复杂度为 $O(n)$，主要用于存储排序后的点集和栈。
+            </p>
+
+            <h2>8. 为什么 Graham Scan 是正确的？</h2>
+            <p>
+                Graham Scan 的正确性可以从几个方面来理解：
+            </p>
+            <ol>
+                <li><strong>基准点一定在凸包上</strong>：$y$ 坐标最小的点必然是凸包的"最下端点"，不可能被任何凸组合包含。</li>
+                <li><strong>极角排序保证了全局顺序</strong>：按极角从小到大排列等价于从基准点出发逆时针扫描所有点，这个顺序与凸包顶点的逆时针顺序一致。</li>
+                <li><strong>左转保持凸性</strong>：栈中维护的始终是一个凸多边形（严格左转保证每个内角小于 $180^\circ$）。遇到右转就弹出，相当于"修正"了之前的边界。</li>
+                <li><strong>每个点处理一次</strong>：扫描过程中每个点入栈和出栈各至多一次，算法最终一定会终止。</li>
+            </ol>
+
+            <h2>9. 与其他凸包算法的比较</h2>
+            <p>
+                除了 Graham Scan，还有几种常见的凸包算法值得了解：
+            </p>
+            <ul>
+                <li><strong>Jarvis March（包裹法）</strong>：时间复杂度 $O(nh)$，其中 $h$ 是凸包顶点数。当 $h$ 很小时表现优异，类似"包装礼物"的过程。</li>
+                <li><strong>QuickHull</strong>：类似快速排序的分治思想，平均 $O(n \log n)$，最坏 $O(n^2)$。</li>
+                <li><strong>Chan's Algorithm</strong>：结合了 Graham Scan 和 Jarvis March，时间复杂度 $O(n \log h)$，是理论最优的输出敏感算法。</li>
+                <li><strong>Monotone Chain（Andrew 算法）</strong>：按 $x$ 坐标排序后分别构建上下凸包，同样是 $O(n \log n)$，实现更简洁且避免了极角排序中的角度计算。</li>
+            </ul>
+            <p>
+                在实际应用中，Andrew 的 Monotone Chain 算法往往比 Graham Scan 更受欢迎，因为它按坐标排序而非极角排序，避免了浮点数精度问题。
+            </p>
+
+            <h2>10. 总结与思考</h2>
+            <p>
+                Graham Scan 是一个展示了<strong>排序 + 扫描</strong>这一经典算法设计范式的绝佳例子。它教会我们：
+            </p>
+            <ul>
+                <li><strong>几何直觉可以转化为算法逻辑</strong>：凸包问题从"橡皮筋包裹"的直觉出发，通过极角排序和转向判断，被精确地转化为可计算的步骤。</li>
+                <li><strong>数据结构的选择很重要</strong>：栈的使用使得算法能够高效地"回溯"和修正之前的决策。</li>
+                <li><strong>叉积是计算几何中的瑞士军刀</strong>：判断转向、计算面积、检测线段相交——叉积在几何算法中无处不在。</li>
+                <li><strong>从具体到一般</strong>：二维凸包的思想可以推广到三维空间（计算凸多面体），不过那时"极角"变成了"立体角"，算法会更加复杂。</li>
+            </ul>
+
+            <blockquote>
+                <p>"The best way to understand an algorithm is to implement it yourself." — 只有亲自动手实现，才能真正理解算法中的每一个细节。建议读者用自己熟悉的语言实现一遍 Graham Scan，体会栈中点的进出过程。</p>
+            </blockquote>
+
+            <h2>参考资料</h2>
+            <ul>
+                <li>Graham, R. L. (1972). An efficient algorithm for determining the convex hull of a finite planar set. <em>Information Processing Letters</em>, 1(4), 132-133.</li>
+                <li>de Berg, M., et al. (2008). <em>Computational Geometry: Algorithms and Applications</em> (3rd ed.). Springer.</li>
+                <li>Cormen, T. H., et al. (2009). <em>Introduction to Algorithms</em> (3rd ed.). MIT Press. Chapter 33: Computational Geometry.</li>
+            </ul>
+        </article>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 邢书臣. Built with passion.</p>
+    </footer>
+
+    <script>
+        document.querySelector('.hamburger').addEventListener('click', function() {
+            this.classList.toggle('active');
+            document.querySelector('.nav-links').classList.toggle('active');
+        });
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                document.querySelector('.nav-links').classList.remove('active');
+                document.querySelector('.hamburger').classList.remove('active');
+            });
+        });
+    </script>
+</body>
+</html>
